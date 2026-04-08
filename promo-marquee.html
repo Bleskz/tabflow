@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TabFlow — Promo Marquee 1400×560</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 1400px;
+      height: 560px;
+      overflow: hidden;
+      background: #0d0d1f;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      position: relative;
+    }
+
+    /* Background gradient mesh */
+    .bg-mesh {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 700px 500px at 15% 50%, rgba(79,142,247,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 400px at 85% 20%, rgba(138,92,247,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 400px 300px at 70% 85%, rgba(79,200,247,0.1) 0%, transparent 60%);
+    }
+
+    /* Subtle grid lines */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 90px;
+      gap: 80px;
+    }
+
+    /* ── LEFT COLUMN ── */
+    .left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #4f8ef7 0%, #7c5cf7 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 8px 32px rgba(79,142,247,0.45), 0 0 0 1px rgba(79,142,247,0.3);
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-name {
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .headline {
+      font-size: 44px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+    }
+
+    .headline .accent {
+      background: linear-gradient(90deg, #4f8ef7, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subheadline {
+      font-size: 17px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.6;
+      max-width: 440px;
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(79,142,247,0.12);
+      border: 1px solid rgba(79,142,247,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .feature-text {
+      font-size: 15px;
+      color: rgba(255,255,255,0.8);
+      font-weight: 500;
+    }
+
+    .feature-text span {
+      color: rgba(255,255,255,0.45);
+      font-weight: 400;
+      font-size: 13px;
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* ── RIGHT COLUMN: UI mockup ── */
+    .right {
+      width: 520px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Fake popup chrome */
+    .popup-chrome {
+      background: rgba(20,20,40,0.95);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow:
+        0 32px 80px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(79,142,247,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* Popup header */
+    .popup-header {
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popup-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .popup-logo {
+      font-size: 16px;
+    }
+
+    .popup-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .popup-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #4f8ef7, #7c5cf7);
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .popup-settings {
+      font-size: 16px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* Save bar */
+    .popup-save-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #4f8ef7, #6b7cf7);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: default;
+      box-shadow: 0 4px 12px rgba(79,142,247,0.35);
+    }
+
+    /* Workspace section */
+    .popup-section-label {
+      padding: 10px 16px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .manage-link {
+      font-size: 9px;
+      color: rgba(79,142,247,0.7);
+    }
+
+    .popup-list {
+      padding: 0 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ws-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .ws-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .ws-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .ws-status {
+      font-size: 9.5px;
+      padding: 1.5px 7px;
+      border-radius: 20px;
+    }
+
+    .ws-status.active {
+      background: rgba(52,211,153,0.12);
+      color: #6ee7b7;
+    }
+
+    .ws-status.sleep {
+      background: rgba(147,187,251,0.12);
+      color: #93bbfb;
+    }
+
+    .ws-meta {
+      font-size: 10px;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 7px;
+    }
+
+    .ws-favicons {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 7px;
+    }
+
+    .favicon-dot {
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.1);
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ws-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .ws-btn {
+      font-size: 9.5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: default;
+      font-weight: 500;
+    }
+
+    .ws-btn.restore {
+      background: rgba(79,142,247,0.2);
+      border: 1px solid rgba(79,142,247,0.3);
+      color: #93bbfb;
+    }
+
+    .ws-btn.hibernate {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+    }
+
+    .ws-btn.rename {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+
+  <div class="wrapper">
+
+    <!-- LEFT -->
+    <div class="left">
+      <div class="logo-row">
+        <div class="logo-icon">📑</div>
+        <div class="logo-text">
+          <span class="logo-name">TabFlow</span>
+          <span class="logo-sub">Workspace Tab Manager</span>
+        </div>
+      </div>
+
+      <h1 class="headline">Stop losing your tabs.<br><span class="accent">Start working smarter.</span></h1>
+
+      <p class="subheadline">Save all your open tabs as named workspaces, hibernate them to free RAM, and restore everything in one click.</p>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">💾</div>
+          <div class="feature-text">
+            Save tab groups as workspaces
+            <span>One click to save everything you have open</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">💤</div>
+          <div class="feature-text">
+            Hibernate &amp; free up RAM
+            <span>Close tabs without losing them forever</span>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">▶</div>
+          <div class="feature-text">
+            Restore in one click
+            <span>All your tabs back exactly where you left them</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: UI mockup -->
+    <div class="right">
+      <div class="popup-chrome">
+
+        <div class="popup-header">
+          <div class="popup-header-left">
+            <span class="popup-logo">📑</span>
+            <span class="popup-title">TabFlow</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="popup-badge">PRO</span>
+            <span class="popup-settings">⚙</span>
+          </div>
+        </div>
+
+        <div class="popup-save-bar">
+          <div class="save-btn">Save 11 tabs as workspace</div>
+        </div>
+
+        <div class="popup-section-label">
+          Workspaces
+          <span class="manage-link">⊞ Manage</span>
+        </div>
+
+        <div class="popup-list">
+
+          <div class="ws-card">
+            <div class="ws-card-top">
+              <span class="ws-name">Work — Q2 Planning</span>
+              <span class="ws-status active">🟢 Active</span>
+            </div>
+            <div class="ws-meta">9 tabs · Updated Today at 10:24 AM</div>
+            <div class="ws-favicons">
+              <div class="favicon-dot">📊</div>
+              <div class="favicon-dot">📝</div>
+              <div class="favicon-dot">💬</div>
+              <div class="favicon-dot">📅</div>
+              <div class="favicon-dot">🔗</div>
+            </div>
+            <div class="ws-btns">
+              <span class="ws-btn restore">▶ Restore</span>
+              <span class="ws-btn hibernate">💤 Hibernate</span>
+              <span class="ws-btn rename">✏️ Rename</span>
+            </div>
+          </div>
+
+          <div class="ws-card">
+            <div class="ws-card-top">
+              <span class="ws-name">Research — AI Tools</span>
+              <span class="ws-status sleep">😴 Hibernated</span>
+            </div>
+            <div class="ws-meta">14 tabs · Created Yesterday at 3:11 PM</div>
+            <div class="ws-favicons">
+              <div class="favicon-dot">🤖</div>
+              <div class="favicon-dot">📖</div>
+              <div class="favicon-dot">🔬</div>
+              <div class="favicon-dot">📰</div>
+              <div class="favicon-dot">🔗</div>
+            </div>
+            <div class="ws-btns">
+              <span class="ws-btn restore">▶ Restore</span>
+              <span class="ws-btn hibernate">💤 Hibernate</span>
+              <span class="ws-btn rename">✏️ Rename</span>
+            </div>
+          </div>
+
+          <div class="ws-card">
+            <div class="ws-card-top">
+              <span class="ws-name">Design — Landing Page</span>
+              <span class="ws-status sleep">😴 Hibernated</span>
+            </div>
+            <div class="ws-meta">6 tabs · Created Apr 5 at 9:00 AM</div>
+            <div class="ws-favicons">
+              <div class="favicon-dot">🎨</div>
+              <div class="favicon-dot">🖼</div>
+              <div class="favicon-dot">✨</div>
+              <div class="favicon-dot">📐</div>
+            </div>
+            <div class="ws-btns">
+              <span class="ws-btn restore">▶ Restore</span>
+              <span class="ws-btn hibernate">💤 Hibernate</span>
+              <span class="ws-btn rename">✏️ Rename</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

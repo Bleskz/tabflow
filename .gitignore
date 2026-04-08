@@ -1,0 +1,7 @@
+# Claude Code — never upload
+CLAUDE.md
+CONTEXT.md
+node_modules/
+dist/
+.env
+.env.*

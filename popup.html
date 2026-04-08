@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<!--
+  popup.html — The main UI of the TabFlow extension.
+  Shown when the user clicks the extension icon in Chrome.
+  Design: glassmorphism dark theme, Inter font, proper sentence case.
+  All IDs and JS-referenced classes are preserved from the original.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabFlow</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body id="app" data-theme="dark">
+
+  <!-- ===== AMBIENT BACKGROUND GLOWS ===== -->
+  <!-- These colored blobs give the glass panels something to blur against -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- ===== TOAST CONTAINER ===== -->
+  <div id="toast-container"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header id="header">
+    <div id="header-left" class="header-left">
+      <span id="logo" class="logo"></span>
+      <span id="app-name" class="app-name">TabFlow</span>
+    </div>
+    <div id="header-right" class="header-right">
+      <span id="plan-badge" class="free">FREE</span>
+      <button id="btn-settings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- ===== SAVE SECTION ===== -->
+  <section id="save-section">
+
+    <!-- Smart name suggestion label — shown above input when active -->
+    <p id="name-suggestion-label" class="hidden">Suggested name — edit if you like:</p>
+
+    <!-- Hero row: save button OR input + confirm/cancel -->
+    <div class="save-hero">
+      <button id="btn-save">Save <span id="tab-count">0</span> tabs as workspace</button>
+      <input
+        id="workspace-name-input"
+        type="text"
+        placeholder="Workspace name..."
+        maxlength="40"
+        class="hidden"
+      />
+      <button id="btn-confirm-save" class="hidden" title="Save workspace">✓</button>
+      <button id="btn-cancel-save" class="hidden" title="Cancel">✕</button>
+    </div>
+
+    <!-- Hint about unsaveable tab types -->
+    <p class="save-hint">Chrome internal tabs (extensions, settings) can't be saved.</p>
+
+    <!-- Divider shown when save UI is open and workspaces exist -->
+    <div id="save-divider" class="save-divider hidden">
+      <span>Or replace an existing workspace</span>
+    </div>
+
+    <!-- Update existing workspace group -->
+    <div id="update-group" class="update-group hidden">
+      <select id="workspace-select">
+        <option value="" disabled selected>Select a workspace to replace...</option>
+      </select>
+      <button id="btn-confirm-update">Update</button>
+    </div>
+
+    <!-- Single-tab confirmation: shown when user has only 1 tab open -->
+    <div id="single-tab-confirm" class="hidden">
+      <p id="single-tab-confirm-msg">You only have 1 tab open. Save anyway?</p>
+      <div class="confirm-actions">
+        <button id="btn-single-tab-yes">Save anyway</button>
+        <button id="btn-single-tab-no">Cancel</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===== WORKSPACES LIST ===== -->
+  <section id="workspaces-section">
+    <h2>
+      Workspaces
+      <button id="btn-manage" class="btn-manage hidden">⊞ Manage</button>
+    </h2>
+    <p id="no-workspaces-msg">
+      No workspaces yet<br>
+      <span>Save your first workspace above ↑</span>
+    </p>
+    <ul id="workspaces-list" class="hidden"></ul>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="footer">
+    <span id="footer-plan-text"></span>
+    <button id="btn-upgrade">Upgrade to Pro</button>
+  </footer>
+
+  <!-- ===== SETTINGS PANEL ===== -->
+  <div id="settings-panel" class="settings-panel hidden">
+
+    <div class="settings-header">
+      <span class="settings-title">Settings</span>
+      <button class="settings-close" title="Close">×</button>
+    </div>
+
+    <!-- Section: Account -->
+    <div class="settings-section">
+      <div class="settings-section-label">Account</div>
+      <div class="settings-plan">
+        Plan: <span id="settings-plan-name">Free</span>
+      </div>
+
+      <!-- License activation (Free users) -->
+      <div class="license-group" id="license-group">
+        <label for="license-key-input">Activate Pro — enter your purchase email</label>
+        <input
+          id="license-key-input"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+          spellcheck="false"
+        />
+        <button id="btn-activate-license">Activate</button>
+      </div>
+
+      <!-- Deactivate button (Pro users only) -->
+      <button id="btn-deactivate-pro" class="hidden">Deactivate Pro</button>
+
+      <!-- Cross-device sync status (Pro only) -->
+      <div id="sync-status-row" class="sync-status-row hidden">
+        <div class="sync-status-main">
+          <div class="sync-info">
+            <div class="sync-label">Cross-device sync</div>
+            <div id="sync-status-text" class="sync-status-text">Not yet synced</div>
+            <small>Syncs automatically via your Google account</small>
+          </div>
+        </div>
+        <div id="sync-last-synced" class="sync-last-synced">Last synced: Never</div>
+      </div>
+
+      <!-- Auto-save on window close toggle (Pro users) -->
+      <div id="autosave-row" class="settings-row hidden" style="margin-top:12px;">
+        <div>
+          <span>Auto-save on window close</span>
+          <small class="settings-description">Automatically save tabs when you close a Chrome window</small>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="autosave-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Auto-save on window close locked (Free users) -->
+      <div id="autosave-locked-row" class="settings-row pro-locked hidden" style="margin-top:12px;">
+        <div>
+          <span>Auto-save on window close <span class="settings-pro-badge">PRO</span></span>
+          <small class="settings-description">Never lose your tabs again</small>
+        </div>
+        <span>🔒</span>
+      </div>
+    </div>
+
+    <!-- Section: Appearance -->
+    <div class="settings-section">
+      <div class="settings-section-label">Appearance</div>
+      <div class="settings-row">
+        <span>Dark theme</span>
+        <label class="toggle">
+          <input type="checkbox" id="theme-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Section: Data -->
+    <div class="settings-section">
+      <div class="settings-section-label">Data</div>
+      <button id="btn-export">Export workspaces</button>
+      <small>Pro — backup all workspaces as JSON</small>
+      <button id="btn-import">Import workspaces</button>
+      <small>Pro — restore from a JSON backup</small>
+      <input type="file" id="import-file-input" accept=".json" class="hidden" />
+    </div>
+
+    <!-- Section: About -->
+    <div class="settings-section">
+      <div class="settings-section-label">About</div>
+      <p>TabFlow v1.0.0</p>
+      <p>Made with ☕ by an indie developer</p>
+      <a href="https://chromewebstore.google.com" target="_blank" rel="noopener noreferrer">⭐ Rate on Chrome Web Store</a>
+    </div>
+
+  </div>
+
+  <!-- ===== WORKSPACE MANAGER PANEL ===== -->
+  <div id="manager-panel" class="manager-panel hidden">
+
+    <!-- Header -->
+    <div class="manager-header">
+      <div class="manager-header-left">
+        <button id="manager-close" class="settings-close">×</button>
+        <span class="manager-title">Manage Workspaces</span>
+      </div>
+      <span id="manager-selected-count" class="manager-count">0 selected</span>
+    </div>
+
+    <!-- Select all bar -->
+    <div class="manager-select-bar">
+      <label class="manager-checkbox-label">
+        <input type="checkbox" id="manager-select-all">
+        <span>Select all</span>
+      </label>
+      <span id="manager-total-count" class="manager-total">0 workspaces</span>
+    </div>
+
+    <!-- Workspace list with checkboxes -->
+    <div id="manager-list" class="manager-list">
+      <!-- populated dynamically -->
+    </div>
+
+    <!-- Bulk action toolbar (hidden until 1+ selected) -->
+    <div id="manager-toolbar" class="manager-toolbar hidden">
+      <button id="manager-btn-delete" class="manager-action-btn danger">
+        🗑 Delete selected
+      </button>
+      <button id="manager-btn-hibernate" class="manager-action-btn">
+        💤 Hibernate selected
+      </button>
+      <button id="manager-btn-export" class="manager-action-btn pro-action">
+        📤 Export selected
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ===== UPGRADE MODAL ===== -->
+  <div id="upgrade-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <button class="modal-close" title="Close">×</button>
+      <div class="modal-header">
+        <h2>TabFlow Pro</h2>
+        <p>Unlock the full experience</p>
+      </div>
+      <ul class="benefits-list">
+        <li>✦ Unlimited workspaces</li>
+        <li>✦ Export workspaces as JSON backup</li>
+        <li>✦ Import workspaces from backup</li>
+        <li>✦ Priority new features</li>
+        <li>✦ Support indie development</li>
+      </ul>
+      <div class="pricing">
+        <div class="price-main">$4.99<span class="price-unit">/mo</span></div>
+        <div class="price-alt">or $39/year — save 35%</div>
+      </div>
+      <div class="modal-buttons">
+        <button id="btn-upgrade-now">Upgrade Now</button>
+        <button id="btn-maybe-later">Maybe later</button>
+      </div>
+      <p class="modal-fine-print">Cancel anytime. Instant activation with license key.</p>
+    </div>
+  </div>
+
+  <!-- ===== ONBOARDING SCREEN ===== -->
+  <div id="onboarding-screen" class="onboarding-overlay hidden">
+    <div class="onboarding-box">
+      <div class="onboarding-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <div class="onboarding-steps">
+        <div class="onboarding-step active" data-step="1">
+          <span class="step-emoji">📑</span>
+          <h2>Welcome to TabFlow</h2>
+          <p>Save all your open tabs as a workspace in one click. Never lose your research again.</p>
+        </div>
+        <div class="onboarding-step" data-step="2">
+          <span class="step-emoji">💤</span>
+          <h2>Hibernate &amp; Save RAM</h2>
+          <p>Close a workspace's tabs to free up memory. Restore them instantly whenever you need.</p>
+        </div>
+        <div class="onboarding-step" data-step="3">
+          <span class="step-emoji">🚀</span>
+          <h2>You're All Set!</h2>
+          <p>Start by saving your current tabs as your first workspace. It only takes 2 seconds.</p>
+        </div>
+      </div>
+      <div class="onboarding-nav">
+        <button id="btn-onboard-back" class="hidden">← Back</button>
+        <button id="btn-onboard-next">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="storage.js"></script>
+  <script src="popup.js"></script>
+
+</body>
+</html>
